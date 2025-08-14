@@ -110,7 +110,7 @@ class LLMProcessing:
         documents = []
         for page_num, result in enumerate(results):
             for chunk in result['markdown_chunks']:
-                if chunk.get('theme') is None and chunk.get('content') is None:
+                if chunk.get('content') is None:
                     continue
 
                 doc = Document(
