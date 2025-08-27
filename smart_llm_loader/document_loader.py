@@ -4,7 +4,7 @@ Document loader module for handling different types of inputs (files and URLs).
 import os
 from pathlib import Path
 import tempfile
-from typing import AsyncIterator, List, Optional, Iterator, Tuple, Union
+from typing import Any, AsyncIterator, List, Optional, Iterator, Tuple, Union
 from langchain_community.document_loaders.base import BaseLoader
 from langchain_core.documents import Document
 import requests
@@ -118,7 +118,7 @@ class SmartLLMLoader(BaseLoader):
         )
         return documents
 
-    def load_and_split(self, text_splitter: Optional = None) -> List[Document]:
+    def load_and_split(self, text_splitter: Optional[Any] = None) -> List[Document]:
         """Load Documents and split into chunks using LLM-based OCR processing.
 
         Args:
