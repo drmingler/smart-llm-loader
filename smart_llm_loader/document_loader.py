@@ -27,18 +27,18 @@ class SmartLLMLoader(BaseLoader):
             output_dir: Optional[Union[str, Path]] = None,
             **kwargs,
     ):
-        """Initialize the DocumentLoader with a file path or URL."""
+        """Initialize the SmartLLMLoader with a file path or URL.
 
-        """
         Args:
-            file_path: Path to the file to load
-            url: URL to load the document from
-            chunk_strategy: Strategy to use for chunking the document page, contextual or custom
-            custom_prompt: Custom prompt to use for chunking the document, this will override the default prompt
-            save_output: Whether to save the output files
-            output_dir: Directory to save output files (if save_output is True)
-            **kwargs: Additional arguments that will be passed to the litellm.completion method.
-            Refer: https://docs.litellm.ai/docs/completion/input and https://docs.litellm.ai/docs/providers
+            file_path: Path to the file to load.
+            url: URL to load the document from.
+            chunk_strategy: Strategy for chunking the document ('page', 'contextual', or 'custom').
+            custom_prompt: Custom prompt used when chunk_strategy is 'custom'; overrides the default prompt.
+            model: LLM model identifier (litellm-compatible).
+            save_output: Whether to save the output files to disk.
+            output_dir: Directory to save output files. Implies save_output=True when set.
+            **kwargs: Additional keyword arguments forwarded to litellm.completion.
+                Refer: https://docs.litellm.ai/docs/completion/input and https://docs.litellm.ai/docs/providers
         """
         self.chunk_strategy = chunk_strategy
         self.custom_prompt = custom_prompt
