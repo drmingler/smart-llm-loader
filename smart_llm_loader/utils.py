@@ -20,7 +20,7 @@ def save_output_file(documents: List[Document], output_dir: Path) -> None:
     if not output_dir or not documents:
         return
 
-    output_dir.mkdir(exist_ok=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
     chunks_data = [
         {
             "content": doc.page_content,
