@@ -83,9 +83,12 @@ class SmartLLMLoader(BaseLoader):
         is_link_to_pdf = is_pdf(url, response)
 
         if is_link_to_pdf:
-            with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as temp_file:
-                temp_path = Path(temp_file.name)
+            temp_file = tempfile.NamedTemporaryFile(suffix='.pdf', delete=False)
+            try:
                 temp_file.write(response.content)
+            finally:
+                temp_file.close()
+            temp_path = Path(temp_file.name)
 
             if save_output or output_dir:
                 url_filename = url.split('/')[-1] or 'output'
