@@ -80,27 +80,27 @@ class SmartLLMLoader(BaseLoader):
         """Load documents from a URL."""
         response = requests.get(url)
         response.raise_for_status()
-        is_link_to_pdf = is_pdf(url, response)
 
-        if is_link_to_pdf:
-            temp_file = tempfile.NamedTemporaryFile(suffix='.pdf', delete=False)
-            try:
-                temp_file.write(response.content)
-            finally:
-                temp_file.close()
-            temp_path = Path(temp_file.name)
-
-            if save_output or output_dir:
-                url_filename = url.split('/')[-1] or 'output'
-                url_filename = url_filename if ".pdf" in url_filename else url_filename + ".pdf"
-                output_dir = Path(output_dir) if output_dir else Path(f"{os.getcwd()}/{Path(url_filename).stem}")
-                output_dir.mkdir(parents=True, exist_ok=True)
-                output_file = output_dir / url_filename
-                copy_file(temp_path, output_file)
-
-            return temp_path, output_dir
-        else:
+        if not is_pdf(url, response):
             raise ValueError("The URL does not point to a PDF file.")
+
+        temp_file = tempfile.NamedTemporaryFile(suffix='.pdf', delete=False)
+        try:
+            temp_file.write(response.content)
+        finally:
+            temp_file.close()
+        temp_path = Path(temp_file.name)
+
+        if save_output or output_dir:
+            url_filename = url.split('/')[-1] or 'output.pdf'
+            if not url_filename.lower().endswith('.pdf'):
+                url_filename += '.pdf'
+            output_dir = Path(output_dir) if output_dir else Path(f"{os.getcwd()}/{Path(url_filename).stem}")
+            output_dir.mkdir(parents=True, exist_ok=True)
+            output_file = output_dir / url_filename
+            copy_file(temp_path, output_file)
+
+        return temp_path, output_dir
 
     async def aload(self) -> list[Document]:
         """Load Documents and split into chunks using LLM-based OCR processing. async version"""
