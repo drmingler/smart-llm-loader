@@ -1,6 +1,6 @@
 from pathlib import Path
 import shutil
-from typing import List
+from typing import List, Optional, Union
 
 import requests
 from langchain_core.documents import Document
@@ -15,11 +15,12 @@ def is_pdf(url: str, response: requests.Response) -> bool:
     ]
 
 
-def save_output_file(documents: List[Document], output_dir: Path) -> None:
-    """Save the chunks and input file to a folder."""
+def save_output_file(documents: List[Document], output_dir: Optional[Union[str, Path]]) -> None:
+    """Save the chunks to a JSON file in the output directory."""
     if not output_dir or not documents:
         return
 
+    output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     chunks_data = [
         {
