@@ -120,7 +120,7 @@ def test_create_document(sample_pdf_path):
     assert doc.page_content == "Test content"
     assert doc.metadata["page"] == page_num
     assert doc.metadata["semantic_theme"] == "Test theme"
-    assert doc.metadata["source"] == loader.file_path
+    assert doc.metadata["source"] == str(loader.file_path)
 
 
 def test_lazy_load(mocker, sample_pdf_path):

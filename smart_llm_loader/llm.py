@@ -108,6 +108,7 @@ class LLMProcessing:
     @staticmethod
     def serialize_response(results: List[dict], file_path: Optional[Union[str, Path]] = None) -> List[Document]:
         documents = []
+        source = str(file_path) if file_path is not None else None
         for page_num, result in enumerate(results):
             for chunk in result['markdown_chunks']:
                 if chunk.get('content') is None:
@@ -118,7 +119,7 @@ class LLMProcessing:
                     metadata={
                         'page': page_num,
                         'semantic_theme': chunk.get('theme'),
-                        'source': file_path,
+                        'source': source,
                     },
                 )
                 documents.append(doc)

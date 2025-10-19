@@ -142,7 +142,7 @@ class SmartLLMLoader(BaseLoader):
             metadata={
                 'page': page_num,
                 'semantic_theme': chunk.get('theme'),
-                'source': self.file_path,
+                'source': str(self.file_path),
             },
         )
 
