@@ -1,22 +1,22 @@
+import os
 import subprocess
-import sys
 import platform
 from pathlib import Path
 
 def _check_poppler_installation():
     """Check if poppler is installed and provide installation instructions if it's not."""
     system = platform.system().lower()
-    
+
     try:
         if system == "darwin":  # macOS
             subprocess.run(["pdftoppm", "-v"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
         elif system == "linux":
             subprocess.run(["pdftoppm", "-v"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
         elif system == "windows":
-            # On Windows, check if poppler is in PATH or in common installation locations
+            # On Windows, check if poppler is in PATH (the OS PATH, not sys.path)
             poppler_path = None
-            for path in sys.path:
-                if Path(path).joinpath("poppler/bin").exists():
+            for path in os.environ.get("PATH", "").split(os.pathsep):
+                if Path(path).joinpath("pdftoppm.exe").exists() or Path(path).joinpath("poppler/bin/pdftoppm.exe").exists():
                     poppler_path = path
                     break
             if not poppler_path:
