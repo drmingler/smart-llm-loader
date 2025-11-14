@@ -86,6 +86,10 @@ loader = SmartLLMLoader(
 )
 # Load and split the document into chunks
 documents = loader.load_and_split()
+
+# See first chunk of the splitted document
+documents[0].page_content
+documents[0].metadata
 ```
 
 ## Parameters
