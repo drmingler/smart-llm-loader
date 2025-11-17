@@ -13,6 +13,9 @@ from smart_llm_loader.llm import ImageProcessor, LLMProcessing
 from smart_llm_loader.utils import copy_file, save_output_file, is_pdf
 
 
+DEFAULT_URL_TIMEOUT = 30
+
+
 class SmartLLMLoader(BaseLoader):
     """A flexible document loader that supports multiple input types."""
 
@@ -25,6 +28,7 @@ class SmartLLMLoader(BaseLoader):
             model: str = "gemini/gemini-2.0-flash",
             save_output: bool = False,
             output_dir: Optional[Union[str, Path]] = None,
+            url_timeout: int = DEFAULT_URL_TIMEOUT,
             **kwargs,
     ):
         """Initialize the SmartLLMLoader with a file path or URL.
@@ -37,6 +41,7 @@ class SmartLLMLoader(BaseLoader):
             model: LLM model identifier (litellm-compatible).
             save_output: Whether to save the output files to disk.
             output_dir: Directory to save output files. Implies save_output=True when set.
+            url_timeout: Timeout (seconds) for URL downloads.
             **kwargs: Additional keyword arguments forwarded to litellm.completion.
                 Refer: https://docs.litellm.ai/docs/completion/input and https://docs.litellm.ai/docs/providers
         """
@@ -53,7 +58,7 @@ class SmartLLMLoader(BaseLoader):
         self.file_path, self.output_dir = (
             self._load_from_path(file_path, save_output, output_dir)
             if file_path
-            else self._load_from_url(url, save_output, output_dir)
+            else self._load_from_url(url, save_output, output_dir, url_timeout)
         )
 
     @staticmethod
@@ -75,10 +80,13 @@ class SmartLLMLoader(BaseLoader):
 
     @staticmethod
     def _load_from_url(
-            url: str, save_output: bool = False, output_dir: Optional[Union[str, Path]] = None
+            url: str,
+            save_output: bool = False,
+            output_dir: Optional[Union[str, Path]] = None,
+            timeout: int = DEFAULT_URL_TIMEOUT,
     ) -> Tuple[Path, Optional[Path]]:
         """Load documents from a URL."""
-        response = requests.get(url)
+        response = requests.get(url, timeout=timeout)
         response.raise_for_status()
 
         if not is_pdf(url, response):
