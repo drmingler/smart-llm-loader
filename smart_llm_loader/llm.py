@@ -26,8 +26,15 @@ class ImageProcessor:
         Returns:
             list[Image]: List of PIL Image objects, one per PDF page
         """
+        if file_path is None:
+            raise ValueError("file_path is required to convert a PDF to images.")
+
+        path = Path(file_path)
+        if not path.is_file():
+            raise FileNotFoundError(f"PDF file not found: {path}")
+
         images = convert_from_path(
-            file_path,
+            path,
             dpi=300,
             fmt='PNG',
             size=(None, 1056),
