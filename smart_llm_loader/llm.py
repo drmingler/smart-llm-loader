@@ -144,6 +144,15 @@ class LLMProcessing:
         Returns:
             List[Document]: List of processed document chunks with metadata
         """
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            raise RuntimeError(
+                "process_document_with_llm() cannot be called from a running event loop. "
+                "Use `await async_process_document_with_llm(...)` instead."
+            )
 
         async def process_pdf():
             images = ImageProcessor.pdf_to_images(file_path)
