@@ -15,6 +15,9 @@ from smart_llm_loader.schema import OCRResponse
 from smart_llm_loader.utils import save_output_file
 
 
+MAX_PDF_THREADS = 8
+
+
 class ImageProcessor:
     @staticmethod
     def pdf_to_images(file_path: Optional[Union[str, Path]] = None) -> list[Image]:
@@ -38,7 +41,7 @@ class ImageProcessor:
             dpi=300,
             fmt='PNG',
             size=(None, 1056),
-            thread_count=cpu_count(),
+            thread_count=min(cpu_count(), MAX_PDF_THREADS),
             use_pdftocairo=True,
         )
         return images
