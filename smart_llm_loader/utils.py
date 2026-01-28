@@ -7,12 +7,16 @@ from langchain_core.documents import Document
 import json
 
 
+PDF_CONTENT_TYPES = frozenset({"application/pdf", "application/octet-stream", "binary/octet-stream"})
+
+
 def is_pdf(url: str, response: requests.Response) -> bool:
-    """Check if the URL points to a PDF file."""
-    return url.lower().endswith('.pdf') or response.headers.get('Content-Type', '').lower() in [
-        'application/pdf',
-        'binary/octet-stream',
-    ]
+    """Check if the URL/response points to a PDF file."""
+    if url.lower().endswith('.pdf'):
+        return True
+
+    content_type = response.headers.get('Content-Type', '').split(';', 1)[0].strip().lower()
+    return content_type in PDF_CONTENT_TYPES
 
 
 def save_output_file(documents: List[Document], output_dir: Optional[Union[str, Path]]) -> None:
