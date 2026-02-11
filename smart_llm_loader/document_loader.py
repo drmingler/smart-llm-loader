@@ -13,6 +13,7 @@ from smart_llm_loader.llm import ImageProcessor, LLMProcessing
 from smart_llm_loader.utils import copy_file, save_output_file, is_pdf
 
 
+VALID_CHUNK_STRATEGIES = frozenset({"page", "contextual", "custom"})
 DEFAULT_URL_TIMEOUT = 30
 
 
@@ -45,15 +46,21 @@ class SmartLLMLoader(BaseLoader):
             **kwargs: Additional keyword arguments forwarded to litellm.completion.
                 Refer: https://docs.litellm.ai/docs/completion/input and https://docs.litellm.ai/docs/providers
         """
-        self.chunk_strategy = chunk_strategy
-        self.custom_prompt = custom_prompt
-        self.llm_processor = LLMProcessing(model=model, **kwargs)
+        if chunk_strategy not in VALID_CHUNK_STRATEGIES:
+            raise ValueError(
+                f"Invalid chunk_strategy: {chunk_strategy!r}. "
+                f"Must be one of {sorted(VALID_CHUNK_STRATEGIES)}."
+            )
 
         if file_path and url:
             raise ValueError("Only one of file_path or url should be provided.")
 
         if not file_path and not url:
             raise ValueError("Either file_path or url must be provided.")
+
+        self.chunk_strategy = chunk_strategy
+        self.custom_prompt = custom_prompt
+        self.llm_processor = LLMProcessing(model=model, **kwargs)
 
         self.file_path, self.output_dir = (
             self._load_from_path(file_path, save_output, output_dir)
