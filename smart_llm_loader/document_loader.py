@@ -1,6 +1,7 @@
 """
 Document loader module for handling different types of inputs (files and URLs).
 """
+import logging
 import os
 from pathlib import Path
 import tempfile
@@ -12,6 +13,8 @@ import requests
 from smart_llm_loader.llm import ImageProcessor, LLMProcessing
 from smart_llm_loader.utils import copy_file, save_output_file, is_pdf
 
+
+logger = logging.getLogger(__name__)
 
 VALID_CHUNK_STRATEGIES = frozenset({"page", "contextual", "custom"})
 DEFAULT_URL_TIMEOUT = 30

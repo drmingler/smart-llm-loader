@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from pathlib import Path
 from typing import List, Optional, Union
 from base64 import b64encode
@@ -14,6 +15,8 @@ from smart_llm_loader.prompts import DEFAULT_PAGE_CHUNK_PROMPT, DEFAULT_CHUNK_PR
 from smart_llm_loader.schema import OCRResponse
 from smart_llm_loader.utils import save_output_file
 
+
+logger = logging.getLogger(__name__)
 
 MAX_PDF_THREADS = 8
 
@@ -212,8 +215,8 @@ class LLMProcessing:
             _response = OCRResponse.model_validate_json(result)
             return _response.model_dump()
 
-        except Exception as e:
-            print(f"Error in LLM processing: {e}")
+        except Exception:
+            logger.exception("Error in async LLM processing")
             return {"markdown_chunks": [{"content": None, "page": None, "theme": None}]}
 
     def process_image_with_llm(self, page_as_image: Image, prompt: str) -> dict:
@@ -231,6 +234,6 @@ class LLMProcessing:
             _response = OCRResponse.model_validate_json(result)
             return _response.model_dump()
 
-        except Exception as e:
-            print(f"Error in LLM processing: {e}")
+        except Exception:
+            logger.exception("Error in LLM processing")
             return {"markdown_chunks": [{"content": None, "page": None, "theme": None}]}
