@@ -66,13 +66,13 @@ class ImageProcessor:
 
 
 class LLMProcessing:
-    def __init__(self, model: str = "gemini/gemini-2.0-flash", **kwargs):
-        self._validate_model(model, **kwargs)
+    def __init__(self, model: str = "gemini/gemini-2.0-flash", validate_api_key: bool = True, **kwargs):
+        self._validate_model(model, validate_api_key=validate_api_key, **kwargs)
         self.model = model
         self.kwargs = kwargs
 
     @staticmethod
-    def _validate_model(model: str, **kwargs) -> None:
+    def _validate_model(model: str, validate_api_key: bool = True, **kwargs) -> None:
         """Validate that the model is properly configured for vision tasks."""
         environment = validate_environment(model=model)
         api_key = kwargs.get("api_key")
@@ -83,7 +83,7 @@ class LLMProcessing:
         if not supports_vision(model=model):
             raise ValueError(f"Model '{model}' is not a supported vision model.")
 
-        if not check_valid_key(model=model, api_key=api_key):
+        if validate_api_key and not check_valid_key(model=model, api_key=api_key):
             raise ValueError(f"Failed to access model '{model}'. Please check your API key and model availability.")
 
     @staticmethod
