@@ -80,13 +80,14 @@ class SmartLLMLoader(BaseLoader):
         if not file_path.exists():
             raise FileNotFoundError(f"File not found: {file_path}")
 
+        resolved_output_dir: Optional[Path] = None
         if save_output or output_dir:
-            output_dir = Path(output_dir) if output_dir else Path(f"{os.getcwd()}/{file_path.stem}")
-            output_dir.mkdir(parents=True, exist_ok=True)
-            output_file = output_dir / file_path.name
+            resolved_output_dir = Path(output_dir) if output_dir else Path(f"{os.getcwd()}/{file_path.stem}")
+            resolved_output_dir.mkdir(parents=True, exist_ok=True)
+            output_file = resolved_output_dir / file_path.name
             copy_file(file_path, output_file)
 
-        return file_path, output_dir
+        return file_path, resolved_output_dir
 
     @staticmethod
     def _load_from_url(
@@ -109,16 +110,19 @@ class SmartLLMLoader(BaseLoader):
             temp_file.close()
         temp_path = Path(temp_file.name)
 
+        resolved_output_dir: Optional[Path] = None
         if save_output or output_dir:
             url_filename = url.split('/')[-1] or 'output.pdf'
             if not url_filename.lower().endswith('.pdf'):
                 url_filename += '.pdf'
-            output_dir = Path(output_dir) if output_dir else Path(f"{os.getcwd()}/{Path(url_filename).stem}")
-            output_dir.mkdir(parents=True, exist_ok=True)
-            output_file = output_dir / url_filename
+            resolved_output_dir = (
+                Path(output_dir) if output_dir else Path(f"{os.getcwd()}/{Path(url_filename).stem}")
+            )
+            resolved_output_dir.mkdir(parents=True, exist_ok=True)
+            output_file = resolved_output_dir / url_filename
             copy_file(temp_path, output_file)
 
-        return temp_path, output_dir
+        return temp_path, resolved_output_dir
 
     async def aload(self) -> list[Document]:
         """Load Documents and split into chunks using LLM-based OCR processing. async version"""
